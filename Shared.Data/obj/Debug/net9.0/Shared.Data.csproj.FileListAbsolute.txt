@@ -1,0 +1,14 @@
+C:\Users\fdcgc\Documents\code\supermercado\Shared.Data\bin\Debug\net9.0\Shared.Data.deps.json
+C:\Users\fdcgc\Documents\code\supermercado\Shared.Data\bin\Debug\net9.0\Shared.Data.runtimeconfig.json
+C:\Users\fdcgc\Documents\code\supermercado\Shared.Data\bin\Debug\net9.0\Shared.Data.dll
+C:\Users\fdcgc\Documents\code\supermercado\Shared.Data\bin\Debug\net9.0\Shared.Data.pdb
+C:\Users\fdcgc\Documents\code\supermercado\Shared.Data\obj\Debug\net9.0\Shared.Data.csproj.AssemblyReference.cache
+C:\Users\fdcgc\Documents\code\supermercado\Shared.Data\obj\Debug\net9.0\Shared.Data.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\fdcgc\Documents\code\supermercado\Shared.Data\obj\Debug\net9.0\Shared.Data.AssemblyInfoInputs.cache
+C:\Users\fdcgc\Documents\code\supermercado\Shared.Data\obj\Debug\net9.0\Shared.Data.AssemblyInfo.cs
+C:\Users\fdcgc\Documents\code\supermercado\Shared.Data\obj\Debug\net9.0\Shared.Data.csproj.CoreCompileInputs.cache
+C:\Users\fdcgc\Documents\code\supermercado\Shared.Data\obj\Debug\net9.0\Shared.Data.dll
+C:\Users\fdcgc\Documents\code\supermercado\Shared.Data\obj\Debug\net9.0\refint\Shared.Data.dll
+C:\Users\fdcgc\Documents\code\supermercado\Shared.Data\obj\Debug\net9.0\Shared.Data.pdb
+C:\Users\fdcgc\Documents\code\supermercado\Shared.Data\obj\Debug\net9.0\Shared.Data.genruntimeconfig.cache
+C:\Users\fdcgc\Documents\code\supermercado\Shared.Data\obj\Debug\net9.0\ref\Shared.Data.dll
