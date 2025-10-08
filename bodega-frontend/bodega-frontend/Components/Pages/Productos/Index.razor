@@ -1,0 +1,383 @@
+@page "/productos"
+@using Shared.Data.DTOs
+@using bodega_frontend.Services
+@using Microsoft.AspNetCore.Components.Forms
+@inject IProductoApiService ProductoService
+@inject IJSRuntime JSRuntime
+@rendermode InteractiveServer
+
+<PageTitle>Gestión de Productos</PageTitle>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>
+                    <i class="fas fa-box me-2"></i>
+                    Gestión de Productos
+                </h1>
+                <button class="btn btn-primary" @onclick="() => MostrarModalCrear()">
+                    <i class="fas fa-plus me-2"></i>
+                    Nuevo Producto
+                </button>
+            </div>
+
+            @if (mostrarError)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    @mensajeError
+                    <button type="button" class="btn-close" @onclick="() => mostrarError = false"></button>
+                </div>
+            }
+
+            @if (mostrarExito)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    @mensajeExito
+                    <button type="button" class="btn-close" @onclick="() => mostrarExito = false"></button>
+                </div>
+            }
+
+            @if (cargando)
+            {
+                <div class="d-flex justify-content-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                </div>
+            }
+            else if (productos != null && productos.Any())
+            {
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nombre</th>
+                                        <th>Unidad de Medida</th>
+                                        <th>Precio</th>
+                                        <th>Fecha Creación</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var producto in productos)
+                                    {
+                                        <tr>
+                                            <td>@producto.IdProducto</td>
+                                            <td>
+                                                <i class="fas fa-box text-primary me-2"></i>
+                                                @producto.Nombre
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-info">@producto.UnidadMedida</span>
+                                            </td>
+                                            <td>
+                                                <strong class="text-success">$@producto.Precio.ToString("N2")</strong>
+                                            </td>
+                                            <td>@producto.CreatedAt.ToString("dd/MM/yyyy")</td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm" role="group">
+                                                    <button class="btn btn-outline-primary" @onclick="() => MostrarModalPrecio(producto)">
+                                                        <i class="fas fa-dollar-sign"></i>
+                                                    </button>
+                                                    <button class="btn btn-outline-warning" @onclick="() => MostrarModalEditar(producto)">
+                                                        <i class="fas fa-edit"></i>
+                                                    </button>
+                                                    <button class="btn btn-outline-danger" @onclick="() => EliminarProducto(producto.IdProducto)">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="text-center">
+                    <i class="fas fa-box fa-3x text-muted mb-3"></i>
+                    <h4>No hay productos registrados</h4>
+                    <p class="text-muted">Comienza creando tu primer producto</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Modal para crear/editar producto -->
+@if (mostrarModal)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5)">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        @(modoEdicion ? "Editar Producto" : "Nuevo Producto")
+                    </h5>
+                    <button type="button" class="btn-close" @onclick="CerrarModal"></button>
+                </div>
+                <div class="modal-body">
+                    <EditForm Model="productoForm" OnValidSubmit="GuardarProducto">
+                        <DataAnnotationsValidator />
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Nombre *</label>
+                            <InputText @bind-Value="productoForm.Nombre" class="form-control" />
+                            <ValidationMessage For="() => productoForm.Nombre" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Unidad de Medida *</label>
+                            <InputText @bind-Value="productoForm.UnidadMedida" class="form-control" placeholder="ej: kg, unidad, litro" />
+                            <ValidationMessage For="() => productoForm.UnidadMedida" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Precio *</label>
+                            <InputNumber @bind-Value="productoForm.Precio" class="form-control" step="0.01" />
+                            <ValidationMessage For="() => productoForm.Precio" />
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-secondary" @onclick="CerrarModal">Cancelar</button>
+                            <button type="submit" class="btn btn-primary" disabled="@guardando">
+                                @if (guardando)
+                                {
+                                    <span class="spinner-border spinner-border-sm me-2"></span>
+                                }
+                                @(modoEdicion ? "Actualizar" : "Crear")
+                            </button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Modal para actualizar precio -->
+@if (mostrarModalPrecio)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5)">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Actualizar Precio</h5>
+                    <button type="button" class="btn-close" @onclick="CerrarModalPrecio"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Producto</label>
+                        <input type="text" class="form-control" value="@productoSeleccionado?.Nombre" readonly />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Precio actual: $@productoSeleccionado?.Precio.ToString("N2")</label>
+                        <InputNumber @bind-Value="nuevoPrecio" class="form-control" step="0.01" />
+                    </div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-secondary" @onclick="CerrarModalPrecio">Cancelar</button>
+                        <button type="button" class="btn btn-success" @onclick="ActualizarPrecio" disabled="@guardando">
+                            @if (guardando)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2"></span>
+                            }
+                            Actualizar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<ProductoDto>? productos;
+    private bool cargando = true;
+    private bool mostrarError = false;
+    private bool mostrarExito = false;
+    private string mensajeError = "";
+    private string mensajeExito = "";
+    
+    private bool mostrarModal = false;
+    private bool mostrarModalPrecio = false;
+    private bool modoEdicion = false;
+    private bool guardando = false;
+    private int? productoEditandoId = null;
+    private ProductoDto? productoSeleccionado = null;
+    private decimal nuevoPrecio = 0;
+    
+    private CrearProductoRequest productoForm = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarProductos();
+    }
+
+    private async Task CargarProductos()
+    {
+        cargando = true;
+        var response = await ProductoService.GetProductosAsync();
+        
+        if (response.Success)
+        {
+            productos = response.Data ?? new List<ProductoDto>();
+        }
+        else
+        {
+            MostrarError($"Error al cargar productos: {response.Message}");
+        }
+        
+        cargando = false;
+        StateHasChanged();
+    }
+
+    private void MostrarModalCrear()
+    {
+        modoEdicion = false;
+        productoEditandoId = null;
+        productoForm = new CrearProductoRequest();
+        mostrarModal = true;
+    }
+
+    private void MostrarModalEditar(ProductoDto producto)
+    {
+        modoEdicion = true;
+        productoEditandoId = producto.IdProducto;
+        productoForm = new CrearProductoRequest
+        {
+            Nombre = producto.Nombre,
+            UnidadMedida = producto.UnidadMedida,
+            Precio = producto.Precio
+        };
+        mostrarModal = true;
+    }
+
+    private void MostrarModalPrecio(ProductoDto producto)
+    {
+        productoSeleccionado = producto;
+        nuevoPrecio = producto.Precio;
+        mostrarModalPrecio = true;
+    }
+
+    private void CerrarModal()
+    {
+        mostrarModal = false;
+        productoForm = new CrearProductoRequest();
+    }
+
+    private void CerrarModalPrecio()
+    {
+        mostrarModalPrecio = false;
+        productoSeleccionado = null;
+        nuevoPrecio = 0;
+    }
+
+    private async Task GuardarProducto()
+    {
+        guardando = true;
+        
+        if (modoEdicion && productoEditandoId.HasValue)
+        {
+            var updateRequest = new ActualizarProductoRequest
+            {
+                Nombre = productoForm.Nombre,
+                UnidadMedida = productoForm.UnidadMedida,
+                Precio = productoForm.Precio
+            };
+            
+            var response = await ProductoService.UpdateProductoAsync(productoEditandoId.Value, updateRequest);
+            
+            if (response.Success)
+            {
+                MostrarExito("Producto actualizado exitosamente");
+                CerrarModal();
+                await CargarProductos();
+            }
+            else
+            {
+                MostrarError($"Error al actualizar producto: {response.Message}");
+            }
+        }
+        else
+        {
+            var response = await ProductoService.CreateProductoAsync(productoForm);
+            
+            if (response.Success)
+            {
+                MostrarExito("Producto creado exitosamente");
+                CerrarModal();
+                await CargarProductos();
+            }
+            else
+            {
+                MostrarError($"Error al crear producto: {response.Message}");
+            }
+        }
+
+        guardando = false;
+    }
+
+    private async Task ActualizarPrecio()
+    {
+        if (productoSeleccionado == null) return;
+        
+        guardando = true;
+        
+        var request = new ActualizarPrecioRequest { Precio = nuevoPrecio };
+        var response = await ProductoService.UpdatePrecioAsync(productoSeleccionado.IdProducto, request);
+        
+        if (response.Success)
+        {
+            MostrarExito("Precio actualizado exitosamente");
+            CerrarModalPrecio();
+            await CargarProductos();
+        }
+        else
+        {
+            MostrarError($"Error al actualizar precio: {response.Message}");
+        }
+        
+        guardando = false;
+    }
+
+    private async Task EliminarProducto(int id)
+    {
+        if (await JSRuntime.InvokeAsync<bool>("confirm", "¿Está seguro de que desea eliminar este producto?"))
+        {
+            var response = await ProductoService.DeleteProductoAsync(id);
+            
+            if (response.Success)
+            {
+                MostrarExito("Producto eliminado exitosamente");
+                await CargarProductos();
+            }
+            else
+            {
+                MostrarError($"Error al eliminar producto: {response.Message}");
+            }
+        }
+    }
+
+    private void MostrarError(string mensaje)
+    {
+        mensajeError = mensaje;
+        mostrarError = true;
+        mostrarExito = false;
+    }
+
+    private void MostrarExito(string mensaje)
+    {
+        mensajeExito = mensaje;
+        mostrarExito = true;
+        mostrarError = false;
+    }
+}

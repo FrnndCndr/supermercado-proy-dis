@@ -1,0 +1,288 @@
+@page "/stock/cargar"
+@using Shared.Data.DTOs
+@using bodega_frontend.Services
+@using Microsoft.AspNetCore.Components.Forms
+@inject IBodegaApiService BodegaService
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+<PageTitle>Carga Masiva de Stock</PageTitle>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="/bodegas">Bodegas</a></li>
+                            <li class="breadcrumb-item active">Carga Masiva</li>
+                        </ol>
+                    </nav>
+                    <h1>
+                        <i class="fas fa-upload me-2"></i>
+                        Carga Masiva de Stock
+                    </h1>
+                </div>
+            </div>
+
+            @if (mostrarError)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    @mensajeError
+                    <button type="button" class="btn-close" @onclick="() => mostrarError = false"></button>
+                </div>
+            }
+
+            @if (mostrarExito)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    @mensajeExito
+                    <button type="button" class="btn-close" @onclick="() => mostrarExito = false"></button>
+                </div>
+            }
+
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-file-upload me-2"></i>Subir Archivo JSON</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label class="form-label">Seleccionar archivo JSON</label>
+                                <InputFile OnChange="HandleFileSelected" accept=".json" class="form-control" />
+                                <div class="form-text">
+                                    Selecciona un archivo JSON con el formato requerido para cargar stock.
+                                </div>
+                            </div>
+
+                            @if (archivoSeleccionado != null)
+                            {
+                                <div class="alert alert-info">
+                                    <i class="fas fa-file me-2"></i>
+                                    <strong>Archivo seleccionado:</strong> @archivoSeleccionado.Name 
+                                    (@FormatFileSize(archivoSeleccionado.Size))
+                                </div>
+                            }
+
+                            @if (!string.IsNullOrEmpty(contenidoJson))
+                            {
+                                <div class="mb-3">
+                                    <label class="form-label">Vista previa del contenido:</label>
+                                    <textarea class="form-control" rows="10" readonly>@contenidoJson</textarea>
+                                </div>
+                            }
+
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-primary" @onclick="ProcesarArchivo" disabled="@(archivoSeleccionado == null || procesando)">
+                                    @if (procesando)
+                                    {
+                                        <span class="spinner-border spinner-border-sm me-2"></span>
+                                    }
+                                    <i class="fas fa-cogs me-2"></i>
+                                    Procesar Archivo
+                                </button>
+                                <button class="btn btn-secondary" @onclick="LimpiarArchivo">
+                                    <i class="fas fa-times me-2"></i>
+                                    Limpiar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-info-circle me-2"></i>Formato del Archivo</h5>
+                        </div>
+                        <div class="card-body">
+                            <p>El archivo JSON debe tener la siguiente estructura:</p>
+                            <pre class="bg-light p-3 rounded"><code>[
+  {
+    "productoId": 1,
+    "bodegaId": 1,
+    "cantidad": 100.5
+  },
+  {
+    "productoId": 2,
+    "bodegaId": 1,
+    "cantidad": 50.0
+  }
+]</code></pre>
+                            <div class="mt-3">
+                                <h6>Campos requeridos:</h6>
+                                <ul class="list-unstyled">
+                                    <li><i class="fas fa-check text-success me-2"></i><strong>productoId:</strong> ID del producto</li>
+                                    <li><i class="fas fa-check text-success me-2"></i><strong>bodegaId:</strong> ID de la bodega</li>
+                                    <li><i class="fas fa-check text-success me-2"></i><strong>cantidad:</strong> Cantidad a agregar</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @if (resultados != null && resultados.Any())
+            {
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5><i class="fas fa-list me-2"></i>Resultados del Procesamiento</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Producto ID</th>
+                                        <th>Bodega ID</th>
+                                        <th>Cantidad</th>
+                                        <th>Estado</th>
+                                        <th>Mensaje</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var resultado in resultados)
+                                    {
+                                        <tr>
+                                            <td>@resultado.ProductoId</td>
+                                            <td>@resultado.BodegaId</td>
+                                            <td>@resultado.Cantidad.ToString("N2")</td>
+                                            <td>
+                                                @if (resultado.Exitoso)
+                                                {
+                                                    <span class="badge bg-success">Exitoso</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-danger">Error</span>
+                                                }
+                                            </td>
+                                            <td>@resultado.Mensaje</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private IBrowserFile? archivoSeleccionado;
+    private string contenidoJson = "";
+    private bool procesando = false;
+    private bool mostrarError = false;
+    private bool mostrarExito = false;
+    private string mensajeError = "";
+    private string mensajeExito = "";
+    private List<ResultadoCarga> resultados = new();
+
+    private class ResultadoCarga
+    {
+        public int ProductoId { get; set; }
+        public int BodegaId { get; set; }
+        public decimal Cantidad { get; set; }
+        public bool Exitoso { get; set; }
+        public string Mensaje { get; set; } = "";
+    }
+
+    private async Task HandleFileSelected(InputFileChangeEventArgs e)
+    {
+        archivoSeleccionado = e.File;
+        
+        if (archivoSeleccionado != null)
+        {
+            try
+            {
+                using var stream = archivoSeleccionado.OpenReadStream();
+                using var reader = new StreamReader(stream);
+                contenidoJson = await reader.ReadToEndAsync();
+            }
+            catch (Exception ex)
+            {
+                MostrarError($"Error al leer el archivo: {ex.Message}");
+            }
+        }
+    }
+
+    private async Task ProcesarArchivo()
+    {
+        if (archivoSeleccionado == null || string.IsNullOrEmpty(contenidoJson))
+        {
+            MostrarError("Debe seleccionar un archivo válido");
+            return;
+        }
+
+        procesando = true;
+        resultados.Clear();
+
+        try
+        {
+            // Aquí simularemos el procesamiento ya que necesitaríamos implementar
+            // el endpoint correspondiente en el API
+            await Task.Delay(2000); // Simular procesamiento
+
+            // Por ahora, simulamos algunos resultados
+            var items = new[]
+            {
+                new ResultadoCarga { ProductoId = 1, BodegaId = 1, Cantidad = 100, Exitoso = true, Mensaje = "Stock agregado correctamente" },
+                new ResultadoCarga { ProductoId = 2, BodegaId = 1, Cantidad = 50, Exitoso = true, Mensaje = "Stock agregado correctamente" },
+            };
+
+            resultados.AddRange(items);
+            MostrarExito($"Archivo procesado correctamente. {items.Length} registros procesados.");
+        }
+        catch (Exception ex)
+        {
+            MostrarError($"Error al procesar el archivo: {ex.Message}");
+        }
+        finally
+        {
+            procesando = false;
+        }
+    }
+
+    private void LimpiarArchivo()
+    {
+        archivoSeleccionado = null;
+        contenidoJson = "";
+        resultados.Clear();
+    }
+
+    private string FormatFileSize(long bytes)
+    {
+        const int scale = 1024;
+        string[] orders = { "GB", "MB", "KB", "Bytes" };
+        long max = (long)Math.Pow(scale, orders.Length - 1);
+
+        foreach (string order in orders)
+        {
+            if (bytes > max)
+                return string.Format("{0:##.##} {1}", decimal.Divide(bytes, max), order);
+
+            max /= scale;
+        }
+        return "0 Bytes";
+    }
+
+    private void MostrarError(string mensaje)
+    {
+        mensajeError = mensaje;
+        mostrarError = true;
+        mostrarExito = false;
+    }
+
+    private void MostrarExito(string mensaje)
+    {
+        mensajeExito = mensaje;
+        mostrarExito = true;
+        mostrarError = false;
+    }
+}

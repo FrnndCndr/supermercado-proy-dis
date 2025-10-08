@@ -8,6 +8,7 @@ namespace ventas_service.Services
     {
         Task<ApiResponse<ProductoDto>> ActualizarPrecioAsync(int productoId, ActualizarPrecioRequest request);
         Task<ApiResponse<decimal>> GetPrecioProductoAsync(int productoId);
+        Task<ApiResponse<List<ProductoSalaVentasDto>>> GetProductosParaVentasAsync();
     }
 
     public class PrecioService : IPrecioService
@@ -64,6 +65,33 @@ namespace ventas_service.Services
             catch (Exception ex)
             {
                 return ApiResponse<decimal>.ErrorResult($"Error al obtener precio: {ex.Message}");
+            }
+        }
+
+        public async Task<ApiResponse<List<ProductoSalaVentasDto>>> GetProductosParaVentasAsync()
+        {
+            try
+            {
+                var productos = await _context.Productos
+                    .Include(p => p.BodegaProductos)
+                    .ThenInclude(bp => bp.Bodega)
+                    .Where(p => p.BodegaProductos.Any(bp => bp.Stock > 0))
+                    .Select(p => new ProductoSalaVentasDto
+                    {
+                        ProductoId = p.IdProducto,
+                        NombreProducto = p.Nombre,
+                        UnidadMedida = p.UnidadMedida,
+                        Precio = p.Precio,
+                        Stock = p.BodegaProductos.Sum(bp => bp.Stock)
+                    })
+                    .ToListAsync();
+
+                return ApiResponse<List<ProductoSalaVentasDto>>.SuccessResult(productos, 
+                    $"Se obtuvieron {productos.Count} productos disponibles para ventas");
+            }
+            catch (Exception ex)
+            {
+                return ApiResponse<List<ProductoSalaVentasDto>>.ErrorResult($"Error al obtener productos: {ex.Message}");
             }
         }
     }

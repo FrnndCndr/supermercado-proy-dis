@@ -1,0 +1,431 @@
+@page "/ventas/nueva"
+@using Shared.Data.DTOs
+@using ventas_frontend.Services
+@using Microsoft.AspNetCore.Components.Forms
+@inject IVentaApiService VentaService
+@inject ICajaApiService CajaService
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+@rendermode InteractiveServer
+
+<PageTitle>Nueva Venta</PageTitle>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="/">Inicio</a></li>
+                            <li class="breadcrumb-item active">Nueva Venta</li>
+                        </ol>
+                    </nav>
+                    <h1>
+                        <i class="fas fa-cash-register me-2"></i>
+                        Nueva Venta
+                    </h1>
+                </div>
+            </div>
+
+            @if (mostrarError)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    @mensajeError
+                    <button type="button" class="btn-close" @onclick="() => mostrarError = false"></button>
+                </div>
+            }
+
+            @if (mostrarExito)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    @mensajeExito
+                    <button type="button" class="btn-close" @onclick="() => mostrarExito = false"></button>
+                </div>
+            }
+
+            <div class="row">
+                <!-- Sección de Caja y Productos -->
+                <div class="col-md-8">
+                    <!-- Selección de Caja -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5><i class="fas fa-cash-register me-2"></i>Seleccionar Caja</h5>
+                        </div>
+                        <div class="card-body">
+                            @if (cajas != null)
+                            {
+                                <div class="row">
+                                    @foreach (var caja in cajas.Where(c => c.Activa))
+                                    {
+                                        <div class="col-md-2 mb-2">
+                                            <button class="btn @(cajaSeleccionada == caja.IdCaja ? "btn-success" : "btn-outline-primary") w-100"
+                                                    @onclick="() => SeleccionarCaja(caja.IdCaja)">
+                                                Caja @caja.NumeroCaja
+                                            </button>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="text-center">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Cargando cajas...</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Productos Disponibles -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-box me-2"></i>Productos Sala de Ventas</h5>
+                        </div>
+                        <div class="card-body">
+                            @if (cargandoProductos)
+                            {
+                                <div class="text-center">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Cargando productos...</span>
+                                    </div>
+                                </div>
+                            }
+                            else if (productos != null && productos.Any())
+                            {
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead class="table-dark">
+                                            <tr>
+                                                <th>Producto</th>
+                                                <th>Stock</th>
+                                                <th>Precio</th>
+                                                <th>Cantidad</th>
+                                                <th>Acción</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var producto in productos)
+                                            {
+                                                <tr class="@(producto.Stock <= 5 ? "table-warning" : "")">
+                                                    <td>
+                                                        <strong>@producto.NombreProducto</strong><br>
+                                                        <small class="text-muted">@producto.UnidadMedida</small>
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge @(producto.Stock <= 5 ? "bg-warning" : "bg-success")">
+                                                            @producto.Stock.ToString("N2")
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <strong class="text-success">$@producto.Precio.ToString("N2")</strong>
+                                                    </td>
+                                                    <td>
+                                                        <input type="number" class="form-control form-control-sm" 
+                                                               style="width: 100px;" step="0.01" min="0" max="@producto.Stock"
+                                                               @bind="cantidadesProductos[producto.ProductoId]" />
+                                                    </td>
+                                                    <td>
+                                                        <button class="btn btn-primary btn-sm" 
+                                                                @onclick="() => AgregarProducto(producto)"
+                                                                disabled="@(producto.Stock <= 0)">
+                                                            <i class="fas fa-plus"></i>
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="text-center">
+                                    <i class="fas fa-box fa-2x text-muted mb-3"></i>
+                                    <p>No hay productos disponibles en la sala de ventas</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Carrito de Compras -->
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-header bg-success text-white">
+                            <h5><i class="fas fa-shopping-cart me-2"></i>Carrito de Compras</h5>
+                        </div>
+                        <div class="card-body">
+                            @if (cajaSeleccionada == 0)
+                            {
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    Primero selecciona una caja
+                                </div>
+                            }
+                            else if (productosCarrito.Any())
+                            {
+                                <div class="mb-3">
+                                    <small class="text-muted">Caja seleccionada: @cajaSeleccionada</small>
+                                </div>
+                                
+                                @foreach (var item in productosCarrito)
+                                {
+                                    <div class="card mb-2">
+                                        <div class="card-body p-2">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <div>
+                                                    <strong>@item.NombreProducto</strong><br>
+                                                    <small>@item.Cantidad.ToString("N2") @item.UnidadMedida × $@item.PrecioUnitario.ToString("N2")</small>
+                                                </div>
+                                                <div class="text-end">
+                                                    <strong class="text-success">$@item.Subtotal.ToString("N2")</strong><br>
+                                                    <button class="btn btn-danger btn-sm" @onclick="() => QuitarProducto(item.ProductoId)">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+
+                                <hr>
+                                <div class="d-flex justify-content-between">
+                                    <strong>Total:</strong>
+                                    <strong class="text-success fs-4">$@CalcularTotal().ToString("N2")</strong>
+                                </div>
+
+                                <div class="d-grid gap-2 mt-3">
+                                    <button class="btn btn-success btn-lg" @onclick="ProcesarVenta" disabled="@procesandoVenta">
+                                        @if (procesandoVenta)
+                                        {
+                                            <span class="spinner-border spinner-border-sm me-2"></span>
+                                        }
+                                        <i class="fas fa-credit-card me-2"></i>
+                                        Procesar Venta
+                                    </button>
+                                    <button class="btn btn-outline-secondary" @onclick="LimpiarCarrito">
+                                        <i class="fas fa-trash me-2"></i>
+                                        Limpiar Carrito
+                                    </button>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="text-center text-muted">
+                                    <i class="fas fa-shopping-cart fa-2x mb-3"></i>
+                                    <p>El carrito está vacío</p>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<CajaDto>? cajas;
+    private List<ProductoSalaVentasDto>? productos;
+    private List<DetalleVentaDto> productosCarrito = new();
+    private Dictionary<int, decimal> cantidadesProductos = new();
+    
+    private int cajaSeleccionada = 0;
+    private bool cargandoProductos = true;
+    private bool procesandoVenta = false;
+    private bool mostrarError = false;
+    private bool mostrarExito = false;
+    private string mensajeError = "";
+    private string mensajeExito = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarDatos();
+    }
+
+    private async Task CargarDatos()
+    {
+        var cajasTask = CajaService.GetCajasAsync();
+        var productosTask = VentaService.GetProductosSalaVentasAsync();
+        
+        await Task.WhenAll(cajasTask, productosTask);
+        
+        var cajasResponse = await cajasTask;
+        var productosResponse = await productosTask;
+        
+        if (cajasResponse.Success)
+        {
+            cajas = cajasResponse.Data ?? new List<CajaDto>();
+        }
+        else
+        {
+            MostrarError($"Error al cargar cajas: {cajasResponse.Message}");
+        }
+        
+        if (productosResponse.Success)
+        {
+            productos = productosResponse.Data ?? new List<ProductoSalaVentasDto>();
+            // Inicializar cantidades
+            foreach (var producto in productos)
+            {
+                cantidadesProductos[producto.ProductoId] = 0;
+            }
+        }
+        else
+        {
+            MostrarError($"Error al cargar productos: {productosResponse.Message}");
+        }
+        
+        cargandoProductos = false;
+        StateHasChanged();
+    }
+
+    private void SeleccionarCaja(int cajaId)
+    {
+        cajaSeleccionada = cajaId;
+        StateHasChanged();
+    }
+
+    private void AgregarProducto(ProductoSalaVentasDto producto)
+    {
+        if (cajaSeleccionada == 0)
+        {
+            MostrarError("Primero selecciona una caja");
+            return;
+        }
+
+        var cantidad = cantidadesProductos.GetValueOrDefault(producto.ProductoId, 0);
+        if (cantidad <= 0)
+        {
+            MostrarError("Ingresa una cantidad válida");
+            return;
+        }
+
+        if (cantidad > producto.Stock)
+        {
+            MostrarError($"Cantidad solicitada ({cantidad}) excede el stock disponible ({producto.Stock})");
+            return;
+        }
+
+        // Verificar si el producto ya está en el carrito
+        var itemExistente = productosCarrito.FirstOrDefault(x => x.ProductoId == producto.ProductoId);
+        if (itemExistente != null)
+        {
+            itemExistente.Cantidad += cantidad;
+            itemExistente.Subtotal = itemExistente.Cantidad * itemExistente.PrecioUnitario;
+        }
+        else
+        {
+            productosCarrito.Add(new DetalleVentaDto
+            {
+                ProductoId = producto.ProductoId,
+                NombreProducto = producto.NombreProducto,
+                UnidadMedida = producto.UnidadMedida,
+                Cantidad = cantidad,
+                PrecioUnitario = producto.Precio,
+                Subtotal = cantidad * producto.Precio
+            });
+        }
+
+        // Limpiar cantidad
+        cantidadesProductos[producto.ProductoId] = 0;
+        StateHasChanged();
+    }
+
+    private void QuitarProducto(int productoId)
+    {
+        productosCarrito.RemoveAll(x => x.ProductoId == productoId);
+        StateHasChanged();
+    }
+
+    private void LimpiarCarrito()
+    {
+        productosCarrito.Clear();
+        StateHasChanged();
+    }
+
+    private decimal CalcularTotal()
+    {
+        return productosCarrito.Sum(x => x.Subtotal);
+    }
+
+    private async Task ProcesarVenta()
+    {
+        if (cajaSeleccionada == 0)
+        {
+            MostrarError("Selecciona una caja");
+            return;
+        }
+
+        if (!productosCarrito.Any())
+        {
+            MostrarError("Agrega productos al carrito");
+            return;
+        }
+
+        procesandoVenta = true;
+
+        try
+        {
+            var ventaRequest = new CrearVentaRequest
+            {
+                CajaId = cajaSeleccionada,
+                Productos = productosCarrito.Select(p => new DetalleVentaRequest
+                {
+                    ProductoId = p.ProductoId,
+                    Cantidad = p.Cantidad,
+                    PrecioUnitario = p.PrecioUnitario
+                }).ToList()
+            };
+
+            var response = await VentaService.CreateVentaAsync(ventaRequest);
+
+            if (response.Success)
+            {
+                var total = CalcularTotal();
+                MostrarExito($"Venta procesada exitosamente. Total: ${total:N2}");
+                
+                // Limpiar formulario
+                LimpiarCarrito();
+                cajaSeleccionada = 0;
+                
+                // Recargar productos para actualizar stock
+                await CargarDatos();
+                
+                // Opcional: Navegar a la página de ventas
+                await Task.Delay(2000);
+                Navigation.NavigateTo("/ventas");
+            }
+            else
+            {
+                MostrarError($"Error al procesar venta: {response.Message}");
+            }
+        }
+        catch (Exception ex)
+        {
+            MostrarError($"Error inesperado: {ex.Message}");
+        }
+        finally
+        {
+            procesandoVenta = false;
+        }
+    }
+
+    private void MostrarError(string mensaje)
+    {
+        mensajeError = mensaje;
+        mostrarError = true;
+        mostrarExito = false;
+    }
+
+    private void MostrarExito(string mensaje)
+    {
+        mensajeExito = mensaje;
+        mostrarExito = true;
+        mostrarError = false;
+    }
+}

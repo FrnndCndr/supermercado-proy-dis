@@ -1,0 +1,409 @@
+@page "/bodegas/{BodegaId:int}/stock"
+@using Shared.Data.DTOs
+@using bodega_frontend.Services
+@using Microsoft.AspNetCore.Components.Forms
+@inject IBodegaApiService BodegaService
+@inject IProductoApiService ProductoService
+@inject IJSRuntime JSRuntime
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+<PageTitle>Stock - Bodega @BodegaId</PageTitle>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="/bodegas">Bodegas</a></li>
+                            <li class="breadcrumb-item active">Stock - Bodega @BodegaId</li>
+                        </ol>
+                    </nav>
+                    <h1>
+                        <i class="fas fa-boxes me-2"></i>
+                        Stock - Bodega @BodegaId
+                    </h1>
+                </div>
+                <div>
+                    <button class="btn btn-success me-2" @onclick="() => MostrarModalStock()">
+                        <i class="fas fa-plus me-2"></i>
+                        Agregar Stock
+                    </button>
+                    <button class="btn btn-info" @onclick="() => MostrarModalTransferir()">
+                        <i class="fas fa-exchange-alt me-2"></i>
+                        Transferir
+                    </button>
+                </div>
+            </div>
+
+            @if (mostrarError)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    @mensajeError
+                    <button type="button" class="btn-close" @onclick="() => mostrarError = false"></button>
+                </div>
+            }
+
+            @if (mostrarExito)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    @mensajeExito
+                    <button type="button" class="btn-close" @onclick="() => mostrarExito = false"></button>
+                </div>
+            }
+
+            @if (cargando)
+            {
+                <div class="d-flex justify-content-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                </div>
+            }
+            else if (stockItems != null && stockItems.Any())
+            {
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th>Unidad</th>
+                                        <th>Stock</th>
+                                        <th>Precio</th>
+                                        <th>Última Actualización</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in stockItems)
+                                    {
+                                        <tr class="@(item.Stock <= 10 ? "table-warning" : "")">
+                                            <td>
+                                                <i class="fas fa-box text-primary me-2"></i>
+                                                @item.NombreProducto
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-info">@item.UnidadMedida</span>
+                                            </td>
+                                            <td>
+                                                <span class="badge @(item.Stock <= 10 ? "bg-warning" : item.Stock <= 5 ? "bg-danger" : "bg-success")">
+                                                    @item.Stock.ToString("N2")
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <strong class="text-success">$@item.Precio.ToString("N2")</strong>
+                                            </td>
+                                            <td>@item.UpdatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm" role="group">
+                                                    <button class="btn btn-outline-success" @onclick="() => MostrarModalAgregar(item)">
+                                                        <i class="fas fa-plus"></i>
+                                                    </button>
+                                                    <button class="btn btn-outline-warning" @onclick="() => MostrarModalQuitar(item)">
+                                                        <i class="fas fa-minus"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="text-center">
+                    <i class="fas fa-boxes fa-3x text-muted mb-3"></i>
+                    <h4>No hay productos en stock</h4>
+                    <p class="text-muted">Comienza agregando productos a esta bodega</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Modal para agregar/quitar stock -->
+@if (mostrarModalStock)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5)">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        @(operacionStock == "agregar" ? "Agregar Stock" : "Quitar Stock")
+                    </h5>
+                    <button type="button" class="btn-close" @onclick="CerrarModalStock"></button>
+                </div>
+                <div class="modal-body">
+                    @if (stockSeleccionado != null)
+                    {
+                        <div class="mb-3">
+                            <label class="form-label">Producto</label>
+                            <input type="text" class="form-control" value="@stockSeleccionado.NombreProducto" readonly />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Stock actual: @stockSeleccionado.Stock.ToString("N2") @stockSeleccionado.UnidadMedida</label>
+                            <InputNumber @bind-Value="cantidadStock" class="form-control" step="0.01" />
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="mb-3">
+                            <label class="form-label">Producto *</label>
+                            <select @bind="productoSeleccionadoId" class="form-select">
+                                <option value="">Seleccionar producto...</option>
+                                @if (productos != null)
+                                {
+                                    @foreach (var producto in productos)
+                                    {
+                                        <option value="@producto.IdProducto">@producto.Nombre (@producto.UnidadMedida)</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Cantidad *</label>
+                            <InputNumber @bind-Value="cantidadStock" class="form-control" step="0.01" />
+                        </div>
+                    }
+                    
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-secondary" @onclick="CerrarModalStock">Cancelar</button>
+                        <button type="button" class="btn @(operacionStock == "agregar" ? "btn-success" : "btn-warning")" @onclick="ActualizarStock" disabled="@guardando">
+                            @if (guardando)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2"></span>
+                            }
+                            @(operacionStock == "agregar" ? "Agregar" : "Quitar")
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Modal para transferir stock -->
+@if (mostrarModalTransferir)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5)">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Transferir Stock</h5>
+                    <button type="button" class="btn-close" @onclick="CerrarModalTransferir"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Producto *</label>
+                        <select @bind="transferenciaForm.ProductoId" class="form-select">
+                            <option value="0">Seleccionar producto...</option>
+                            @if (stockItems != null)
+                            {
+                                @foreach (var item in stockItems)
+                                {
+                                    <option value="@item.ProductoId">@item.NombreProducto (Stock: @item.Stock.ToString("N2"))</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Bodega destino *</label>
+                        <InputNumber @bind-Value="transferenciaForm.BodegaDestinoId" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Cantidad *</label>
+                        <InputNumber @bind-Value="transferenciaForm.Cantidad" class="form-control" step="0.01" />
+                    </div>
+                    
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-secondary" @onclick="CerrarModalTransferir">Cancelar</button>
+                        <button type="button" class="btn btn-info" @onclick="TransferirStock" disabled="@guardando">
+                            @if (guardando)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2"></span>
+                            }
+                            Transferir
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int BodegaId { get; set; }
+
+    private List<StockBodegaDto>? stockItems;
+    private List<ProductoDto>? productos;
+    private bool cargando = true;
+    private bool mostrarError = false;
+    private bool mostrarExito = false;
+    private string mensajeError = "";
+    private string mensajeExito = "";
+    
+    private bool mostrarModalStock = false;
+    private bool mostrarModalTransferir = false;
+    private bool guardando = false;
+    private string operacionStock = "agregar";
+    private StockBodegaDto? stockSeleccionado = null;
+    private int productoSeleccionadoId = 0;
+    private decimal cantidadStock = 0;
+    
+    private TransferirStockRequest transferenciaForm = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        transferenciaForm.BodegaOrigenId = BodegaId;
+        await CargarDatos();
+    }
+
+    private async Task CargarDatos()
+    {
+        cargando = true;
+        
+        var stockTask = BodegaService.GetStockBodegaAsync(BodegaId);
+        var productosTask = ProductoService.GetProductosAsync();
+        
+        await Task.WhenAll(stockTask, productosTask);
+        
+        var stockResponse = await stockTask;
+        var productosResponse = await productosTask;
+        
+        if (stockResponse.Success)
+        {
+            stockItems = stockResponse.Data ?? new List<StockBodegaDto>();
+        }
+        else
+        {
+            MostrarError($"Error al cargar stock: {stockResponse.Message}");
+        }
+        
+        if (productosResponse.Success)
+        {
+            productos = productosResponse.Data ?? new List<ProductoDto>();
+        }
+        else
+        {
+            MostrarError($"Error al cargar productos: {productosResponse.Message}");
+        }
+        
+        cargando = false;
+        StateHasChanged();
+    }
+
+    private void MostrarModalStock()
+    {
+        operacionStock = "agregar";
+        stockSeleccionado = null;
+        productoSeleccionadoId = 0;
+        cantidadStock = 0;
+        mostrarModalStock = true;
+    }
+
+    private void MostrarModalAgregar(StockBodegaDto stock)
+    {
+        operacionStock = "agregar";
+        stockSeleccionado = stock;
+        cantidadStock = 0;
+        mostrarModalStock = true;
+    }
+
+    private void MostrarModalQuitar(StockBodegaDto stock)
+    {
+        operacionStock = "quitar";
+        stockSeleccionado = stock;
+        cantidadStock = 0;
+        mostrarModalStock = true;
+    }
+
+    private void MostrarModalTransferir()
+    {
+        transferenciaForm = new TransferirStockRequest { BodegaOrigenId = BodegaId };
+        mostrarModalTransferir = true;
+    }
+
+    private void CerrarModalStock()
+    {
+        mostrarModalStock = false;
+        stockSeleccionado = null;
+        cantidadStock = 0;
+    }
+
+    private void CerrarModalTransferir()
+    {
+        mostrarModalTransferir = false;
+        transferenciaForm = new TransferirStockRequest { BodegaOrigenId = BodegaId };
+    }
+
+    private async Task ActualizarStock()
+    {
+        guardando = true;
+        
+        var request = new ActualizarStockRequest
+        {
+            Cantidad = cantidadStock,
+            Operacion = operacionStock
+        };
+
+        int productoId = stockSeleccionado?.ProductoId ?? productoSeleccionadoId;
+        
+        var response = await BodegaService.UpdateStockAsync(BodegaId, productoId, request);
+        
+        if (response.Success)
+        {
+            MostrarExito($"Stock {(operacionStock == "agregar" ? "agregado" : "reducido")} exitosamente");
+            CerrarModalStock();
+            await CargarDatos();
+        }
+        else
+        {
+            MostrarError($"Error al actualizar stock: {response.Message}");
+        }
+        
+        guardando = false;
+    }
+
+    private async Task TransferirStock()
+    {
+        guardando = true;
+        
+        var response = await BodegaService.TransferirStockAsync(transferenciaForm);
+        
+        if (response.Success)
+        {
+            MostrarExito("Stock transferido exitosamente");
+            CerrarModalTransferir();
+            await CargarDatos();
+        }
+        else
+        {
+            MostrarError($"Error al transferir stock: {response.Message}");
+        }
+        
+        guardando = false;
+    }
+
+    private void MostrarError(string mensaje)
+    {
+        mensajeError = mensaje;
+        mostrarError = true;
+        mostrarExito = false;
+    }
+
+    private void MostrarExito(string mensaje)
+    {
+        mensajeExito = mensaje;
+        mostrarExito = true;
+        mostrarError = false;
+    }
+}

@@ -1,0 +1,395 @@
+@page "/reportes"
+@using Shared.Data.DTOs
+@using ventas_frontend.Services
+@inject IReporteApiService ReporteService
+@inject IVentaApiService VentaService
+@rendermode InteractiveServer
+
+<PageTitle>Reportes de Ventas</PageTitle>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1>
+                        <i class="fas fa-chart-bar me-2"></i>
+                        Reportes de Ventas
+                    </h1>
+                </div>
+                <div>
+                    <button class="btn btn-success" @onclick="GenerarReporte">
+                        <i class="fas fa-sync me-2"></i>
+                        Actualizar Reportes
+                    </button>
+                </div>
+            </div>
+
+            @if (mostrarError)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    @mensajeError
+                    <button type="button" class="btn-close" @onclick="() => mostrarError = false"></button>
+                </div>
+            }
+
+            <!-- Filtros de fecha -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-filter me-2"></i>Filtros</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label class="form-label">Fecha Inicio</label>
+                            <input type="date" class="form-control" @bind="fechaInicio" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Fecha Fin</label>
+                            <input type="date" class="form-control" @bind="fechaFin" />
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button class="btn btn-primary" @onclick="FiltrarPorFecha" disabled="@cargando">
+                                @if (cargando)
+                                {
+                                    <span class="spinner-border spinner-border-sm me-2"></span>
+                                }
+                                <i class="fas fa-search me-2"></i>
+                                Filtrar
+                            </button>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button class="btn btn-outline-secondary" @onclick="LimpiarFiltros">
+                                <i class="fas fa-times me-2"></i>
+                                Limpiar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @if (cargando)
+            {
+                <div class="d-flex justify-content-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Generando reportes...</span>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <!-- Resumen General -->
+                @if (resumenGeneral != null)
+                {
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card bg-primary text-white">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6>Total Ventas</h6>
+                                            <h3>@resumenGeneral.CantidadVentas</h3>
+                                        </div>
+                                        <div>
+                                            <i class="fas fa-shopping-cart fa-2x"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-success text-white">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6>Ingresos Totales</h6>
+                                            <h3>$@resumenGeneral.TotalVentas.ToString("N2")</h3>
+                                        </div>
+                                        <div>
+                                            <i class="fas fa-dollar-sign fa-2x"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-info text-white">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6>Promedio por Venta</h6>
+                                            <h3>$@resumenGeneral.PromedioVenta.ToString("N2")</h3>
+                                        </div>
+                                        <div>
+                                            <i class="fas fa-chart-line fa-2x"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-warning text-white">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6>Productos Vendidos</h6>
+                                            <h3>@resumenGeneral.CantidadProductos</h3>
+                                        </div>
+                                        <div>
+                                            <i class="fas fa-box fa-2x"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="row">
+                    <!-- Productos Más Vendidos -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-trophy me-2"></i>Productos Más Vendidos</h5>
+                            </div>
+                            <div class="card-body">
+                                @if (resumenGeneral?.ProductosMasVendidos.Any() == true)
+                                {
+                                    <div class="table-responsive">
+                                        <table class="table table-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th>Posición</th>
+                                                    <th>Producto</th>
+                                                    <th>Cantidad</th>
+                                                    <th>Total</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @{int posicion = 1;}
+                                                @foreach (var producto in resumenGeneral.ProductosMasVendidos.Take(10))
+                                                {
+                                                    <tr>
+                                                        <td>
+                                                            <span class="badge @(posicion <= 3 ? "bg-warning" : "bg-secondary")">
+                                                                @posicion
+                                                            </span>
+                                                        </td>
+                                                        <td>@producto.NombreProducto</td>
+                                                        <td>@producto.CantidadVendida.ToString("N2")</td>
+                                                        <td class="text-success">$@producto.TotalVentas.ToString("N2")</td>
+                                                    </tr>
+                                                    posicion++;
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="text-center text-muted">
+                                        <i class="fas fa-chart-bar fa-2x mb-3"></i>
+                                        <p>No hay datos de productos vendidos</p>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ventas por Día -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5><i class="fas fa-calendar me-2"></i>Ventas por Día</h5>
+                            </div>
+                            <div class="card-body">
+                                @if (reporteDiario.Any())
+                                {
+                                    <div class="table-responsive">
+                                        <table class="table table-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th>Fecha</th>
+                                                    <th>Ventas</th>
+                                                    <th>Total</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var dia in reporteDiario.OrderByDescending(r => r.Fecha).Take(10))
+                                                {
+                                                    <tr>
+                                                        <td>
+                                                            @dia.Fecha.ToString("dd/MM/yyyy")
+                                                            @if (dia.Fecha.Date == DateTime.Today)
+                                                            {
+                                                                <span class="badge bg-success ms-1">Hoy</span>
+                                                            }
+                                                        </td>
+                                                        <td>
+                                                            <span class="badge bg-primary">@dia.CantidadVentas</span>
+                                                        </td>
+                                                        <td class="text-success">$@dia.TotalVentas.ToString("N2")</td>
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="text-center text-muted">
+                                        <i class="fas fa-calendar fa-2x mb-3"></i>
+                                        <p>No hay datos de ventas por día</p>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ventas por Caja -->
+                @if (ventasPorCaja.Any())
+                {
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-cash-register me-2"></i>Rendimiento por Caja</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                @foreach (var grupo in ventasPorCaja.GroupBy(v => v.NumeroCaja).OrderBy(g => g.Key))
+                                {
+                                    var ventasCaja = grupo.ToList();
+                                    var totalCaja = ventasCaja.Sum(v => v.Total);
+                                    var cantidadCaja = ventasCaja.Count;
+                                    
+                                    <div class="col-md-2 mb-3">
+                                        <div class="card @(totalCaja > 0 ? "border-success" : "border-secondary")">
+                                            <div class="card-body text-center">
+                                                <h6>Caja @grupo.Key</h6>
+                                                <p class="mb-1">
+                                                    <strong class="text-success">$@totalCaja.ToString("N2")</strong>
+                                                </p>
+                                                <small class="text-muted">@cantidadCaja ventas</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private ReporteTotalDto? resumenGeneral;
+    private List<ReporteVentaDto> reporteDiario = new();
+    private List<VentaDto> ventasPorCaja = new();
+    
+    private DateTime? fechaInicio;
+    private DateTime? fechaFin;
+    private bool cargando = true;
+    private bool mostrarError = false;
+    private string mensajeError = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Establecer fechas por defecto (último mes)
+        fechaFin = DateTime.Today;
+        fechaInicio = DateTime.Today.AddMonths(-1);
+        
+        await GenerarReporte();
+    }
+
+    private async Task GenerarReporte()
+    {
+        cargando = true;
+        
+        try
+        {
+            // Cargar resumen general
+            var resumenTask = ReporteService.GetResumenVentasAsync(fechaInicio, fechaFin);
+            
+            // Cargar reporte diario
+            var reporteTask = ReporteService.GetReporteVentasAsync(fechaInicio, fechaFin);
+            
+            // Cargar ventas para análisis por caja
+            var ventasTask = VentaService.GetVentasAsync();
+            
+            await Task.WhenAll(resumenTask, reporteTask, ventasTask);
+            
+            var resumenResponse = await resumenTask;
+            var reporteResponse = await reporteTask;
+            var ventasResponse = await ventasTask;
+            
+            if (resumenResponse.Success)
+            {
+                resumenGeneral = resumenResponse.Data;
+            }
+            else
+            {
+                MostrarError($"Error al cargar resumen: {resumenResponse.Message}");
+            }
+            
+            if (reporteResponse.Success)
+            {
+                reporteDiario = reporteResponse.Data ?? new List<ReporteVentaDto>();
+            }
+            else
+            {
+                MostrarError($"Error al cargar reporte diario: {reporteResponse.Message}");
+            }
+            
+            if (ventasResponse.Success)
+            {
+                var todasVentas = ventasResponse.Data ?? new List<VentaDto>();
+                
+                // Filtrar por fechas si están establecidas
+                if (fechaInicio.HasValue && fechaFin.HasValue)
+                {
+                    ventasPorCaja = todasVentas
+                        .Where(v => v.Fecha.Date >= fechaInicio.Value.Date && v.Fecha.Date <= fechaFin.Value.Date)
+                        .ToList();
+                }
+                else
+                {
+                    ventasPorCaja = todasVentas;
+                }
+            }
+            else
+            {
+                MostrarError($"Error al cargar ventas: {ventasResponse.Message}");
+            }
+        }
+        catch (Exception ex)
+        {
+            MostrarError($"Error inesperado: {ex.Message}");
+        }
+        finally
+        {
+            cargando = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task FiltrarPorFecha()
+    {
+        await GenerarReporte();
+    }
+
+    private async Task LimpiarFiltros()
+    {
+        fechaInicio = DateTime.Today.AddMonths(-1);
+        fechaFin = DateTime.Today;
+        await GenerarReporte();
+    }
+
+    private void MostrarError(string mensaje)
+    {
+        mensajeError = mensaje;
+        mostrarError = true;
+    }
+}

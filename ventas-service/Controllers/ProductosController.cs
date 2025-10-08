@@ -21,6 +21,19 @@ namespace ventas_service.Controllers
         }
 
         /// <summary>
+        /// Obtiene todos los productos disponibles para ventas con sus precios
+        /// </summary>
+        /// <returns>Lista de productos con precios para sala de ventas</returns>
+        /// <response code="200">Lista de productos obtenida exitosamente</response>
+        [HttpGet]
+        [ProducesResponseType(typeof(ApiResponse<List<ProductoSalaVentasDto>>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<ApiResponse<List<ProductoSalaVentasDto>>>> GetProductosParaVentas()
+        {
+            var result = await _precioService.GetProductosParaVentasAsync();
+            return Ok(result);
+        }
+
+        /// <summary>
         /// Actualiza el precio de venta de un producto
         /// </summary>
         /// <param name="id">Identificador del producto</param>
