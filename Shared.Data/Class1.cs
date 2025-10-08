@@ -16,6 +16,7 @@ namespace Shared.Data
         public DbSet<Venta> Ventas { get; set; }
         public DbSet<DetalleVenta> DetallesVenta { get; set; }
         public DbSet<BodegaProducto> BodegaProductos { get; set; }
+        public DbSet<MovimientoStock> MovimientosStock { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -41,6 +42,9 @@ namespace Shared.Data
             modelBuilder.Entity<BodegaProducto>()
                 .HasKey(bp => bp.IdBodegaProducto);
 
+            modelBuilder.Entity<MovimientoStock>()
+                .HasKey(ms => ms.IdMovimiento);
+
             // Configuración de nombres de tablas
             modelBuilder.Entity<Supermercado>().ToTable("supermercado");
             modelBuilder.Entity<Bodega>().ToTable("bodega");
@@ -49,6 +53,7 @@ namespace Shared.Data
             modelBuilder.Entity<Venta>().ToTable("venta");
             modelBuilder.Entity<DetalleVenta>().ToTable("detalles_venta");
             modelBuilder.Entity<BodegaProducto>().ToTable("bodega_producto");
+            modelBuilder.Entity<MovimientoStock>().ToTable("movimiento_stock");
 
             // Configuración de nombres de columnas
             modelBuilder.Entity<Supermercado>(entity =>
@@ -113,6 +118,18 @@ namespace Shared.Data
                 entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
             });
 
+            modelBuilder.Entity<MovimientoStock>(entity =>
+            {
+                entity.Property(e => e.IdMovimiento).HasColumnName("id_movimiento");
+                entity.Property(e => e.ProductoId).HasColumnName("producto_id");
+                entity.Property(e => e.BodegaOrigenId).HasColumnName("bodega_origen_id");
+                entity.Property(e => e.BodegaDestinoId).HasColumnName("bodega_destino_id");
+                entity.Property(e => e.Cantidad).HasColumnName("cantidad");
+                entity.Property(e => e.TipoMovimiento).HasColumnName("tipo_movimiento");
+                entity.Property(e => e.Observaciones).HasColumnName("observaciones");
+                entity.Property(e => e.Fecha).HasColumnName("fecha");
+            });
+
             // Configuraciones específicas de las entidades
             modelBuilder.Entity<BodegaProducto>()
                 .HasIndex(bp => new { bp.BodegaId, bp.ProductoId })
@@ -148,6 +165,23 @@ namespace Shared.Data
                 .HasOne(bp => bp.Producto)
                 .WithMany(p => p.BodegaProductos)
                 .HasForeignKey(bp => bp.ProductoId);
+
+            modelBuilder.Entity<MovimientoStock>()
+                .HasOne(ms => ms.Producto)
+                .WithMany()
+                .HasForeignKey(ms => ms.ProductoId);
+
+            modelBuilder.Entity<MovimientoStock>()
+                .HasOne(ms => ms.BodegaOrigen)
+                .WithMany()
+                .HasForeignKey(ms => ms.BodegaOrigenId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<MovimientoStock>()
+                .HasOne(ms => ms.BodegaDestino)
+                .WithMany()
+                .HasForeignKey(ms => ms.BodegaDestinoId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             base.OnModelCreating(modelBuilder);
         }
@@ -233,5 +267,21 @@ namespace Shared.Data
         
         public Producto Producto { get; set; } = null!;
         public Bodega Bodega { get; set; } = null!;
+    }
+
+    public class MovimientoStock
+    {
+        public int IdMovimiento { get; set; }
+        public int ProductoId { get; set; }
+        public int BodegaOrigenId { get; set; }
+        public int BodegaDestinoId { get; set; }
+        public decimal Cantidad { get; set; }
+        public string TipoMovimiento { get; set; } = string.Empty; // "transferencia", "ajuste", "venta"
+        public string? Observaciones { get; set; }
+        public DateTime Fecha { get; set; }
+        
+        public Producto Producto { get; set; } = null!;
+        public Bodega BodegaOrigen { get; set; } = null!;
+        public Bodega BodegaDestino { get; set; } = null!;
     }
 }

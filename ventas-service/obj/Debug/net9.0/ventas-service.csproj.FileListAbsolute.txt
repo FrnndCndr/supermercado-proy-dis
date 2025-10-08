@@ -137,3 +137,6 @@ C:\Users\fdcgc\Documents\code\supermercado\ventas-service\obj\Debug\net9.0\venta
 C:\Users\fdcgc\Documents\code\supermercado\ventas-service\obj\Debug\net9.0\ventas-service.genruntimeconfig.cache
 C:\Users\fdcgc\Documents\code\supermercado\ventas-service\obj\Debug\net9.0\ref\ventas-service.dll
 C:\Users\fdcgc\Documents\code\supermercado\ventas-service\obj\Debug\net9.0\ventas-service.sourcelink.json
+C:\Users\fdcgc\Documents\code\supermercado\ventas-service\bin\Debug\net9.0\Swashbuckle.AspNetCore.Swagger.dll
+C:\Users\fdcgc\Documents\code\supermercado\ventas-service\bin\Debug\net9.0\Swashbuckle.AspNetCore.SwaggerGen.dll
+C:\Users\fdcgc\Documents\code\supermercado\ventas-service\bin\Debug\net9.0\Swashbuckle.AspNetCore.SwaggerUI.dll

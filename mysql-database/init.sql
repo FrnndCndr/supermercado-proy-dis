@@ -71,6 +71,21 @@ CREATE TABLE IF NOT EXISTS bodega_producto (
     UNIQUE KEY unique_bodega_producto (bodega_id, producto_id)
 );
 
+-- Tabla movimiento_stock (para rastrear movimientos)
+CREATE TABLE IF NOT EXISTS movimiento_stock (
+    id_movimiento INT AUTO_INCREMENT PRIMARY KEY,
+    producto_id INT NOT NULL,
+    bodega_origen_id INT NOT NULL,
+    bodega_destino_id INT NOT NULL,
+    cantidad DECIMAL(10,3) NOT NULL,
+    tipo_movimiento VARCHAR(50) NOT NULL,
+    observaciones TEXT,
+    fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (producto_id) REFERENCES producto(id_producto),
+    FOREIGN KEY (bodega_origen_id) REFERENCES bodega(id_bodega),
+    FOREIGN KEY (bodega_destino_id) REFERENCES bodega(id_bodega)
+);
+
 -- Insertar datos iniciales
 -- Supermercado principal
 INSERT INTO supermercado (nombre, direccion) VALUES 

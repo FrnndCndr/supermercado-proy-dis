@@ -137,3 +137,6 @@ C:\Users\fdcgc\Documents\code\supermercado\bodega-service\obj\Debug\net9.0\bodeg
 C:\Users\fdcgc\Documents\code\supermercado\bodega-service\obj\Debug\net9.0\bodega-service.genruntimeconfig.cache
 C:\Users\fdcgc\Documents\code\supermercado\bodega-service\obj\Debug\net9.0\ref\bodega-service.dll
 C:\Users\fdcgc\Documents\code\supermercado\bodega-service\obj\Debug\net9.0\bodega-service.sourcelink.json
+C:\Users\fdcgc\Documents\code\supermercado\bodega-service\bin\Debug\net9.0\Swashbuckle.AspNetCore.Swagger.dll
+C:\Users\fdcgc\Documents\code\supermercado\bodega-service\bin\Debug\net9.0\Swashbuckle.AspNetCore.SwaggerGen.dll
+C:\Users\fdcgc\Documents\code\supermercado\bodega-service\bin\Debug\net9.0\Swashbuckle.AspNetCore.SwaggerUI.dll
