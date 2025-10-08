@@ -4123,24 +4123,31 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\fdcgc\\.nuget\\packages\\": {}
+    "C:\\Users\\Johnr\\.nuget\\packages\\": {},
+    "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\fdcgc\\Documents\\code\\supermercado\\Shared.Data\\Shared.Data.csproj",
+      "projectUniqueName": "C:\\Users\\Johnr\\Documents\\GitHub\\supermercado-proy-dis\\Shared.Data\\Shared.Data.csproj",
       "projectName": "Shared.Data",
-      "projectPath": "C:\\Users\\fdcgc\\Documents\\code\\supermercado\\Shared.Data\\Shared.Data.csproj",
-      "packagesPath": "C:\\Users\\fdcgc\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\fdcgc\\Documents\\code\\supermercado\\Shared.Data\\obj\\",
+      "projectPath": "C:\\Users\\Johnr\\Documents\\GitHub\\supermercado-proy-dis\\Shared.Data\\Shared.Data.csproj",
+      "packagesPath": "C:\\Users\\Johnr\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\Johnr\\Documents\\GitHub\\supermercado-proy-dis\\Shared.Data\\obj\\",
       "projectStyle": "PackageReference",
+      "fallbackFolders": [
+        "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+      ],
       "configFilePaths": [
-        "C:\\Users\\fdcgc\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\Johnr\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
       "originalTargetFrameworks": [
         "net9.0"
       ],
       "sources": {
+        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
