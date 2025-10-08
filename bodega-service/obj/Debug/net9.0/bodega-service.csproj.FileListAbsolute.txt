@@ -136,3 +136,4 @@ C:\Users\fdcgc\Documents\code\supermercado\bodega-service\obj\Debug\net9.0\refin
 C:\Users\fdcgc\Documents\code\supermercado\bodega-service\obj\Debug\net9.0\bodega-service.pdb
 C:\Users\fdcgc\Documents\code\supermercado\bodega-service\obj\Debug\net9.0\bodega-service.genruntimeconfig.cache
 C:\Users\fdcgc\Documents\code\supermercado\bodega-service\obj\Debug\net9.0\ref\bodega-service.dll
+C:\Users\fdcgc\Documents\code\supermercado\bodega-service\obj\Debug\net9.0\bodega-service.sourcelink.json

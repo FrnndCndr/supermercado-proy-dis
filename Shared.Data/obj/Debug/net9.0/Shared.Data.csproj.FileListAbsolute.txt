@@ -12,3 +12,4 @@ C:\Users\fdcgc\Documents\code\supermercado\Shared.Data\obj\Debug\net9.0\refint\S
 C:\Users\fdcgc\Documents\code\supermercado\Shared.Data\obj\Debug\net9.0\Shared.Data.pdb
 C:\Users\fdcgc\Documents\code\supermercado\Shared.Data\obj\Debug\net9.0\Shared.Data.genruntimeconfig.cache
 C:\Users\fdcgc\Documents\code\supermercado\Shared.Data\obj\Debug\net9.0\ref\Shared.Data.dll
+C:\Users\fdcgc\Documents\code\supermercado\Shared.Data\obj\Debug\net9.0\Shared.Data.sourcelink.json

@@ -136,3 +136,4 @@ C:\Users\fdcgc\Documents\code\supermercado\ventas-service\obj\Debug\net9.0\refin
 C:\Users\fdcgc\Documents\code\supermercado\ventas-service\obj\Debug\net9.0\ventas-service.pdb
 C:\Users\fdcgc\Documents\code\supermercado\ventas-service\obj\Debug\net9.0\ventas-service.genruntimeconfig.cache
 C:\Users\fdcgc\Documents\code\supermercado\ventas-service\obj\Debug\net9.0\ref\ventas-service.dll
+C:\Users\fdcgc\Documents\code\supermercado\ventas-service\obj\Debug\net9.0\ventas-service.sourcelink.json
