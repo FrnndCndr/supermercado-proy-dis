@@ -347,6 +347,31 @@
 
     private async Task ActualizarStock()
     {
+        // Validaciones de entrada
+        int productoId = stockSeleccionado?.ProductoId ?? productoSeleccionadoId;
+        
+        if (productoId <= 0)
+        {
+            MostrarError("Debe seleccionar un producto válido");
+            return;
+        }
+        
+        if (cantidadStock <= 0)
+        {
+            MostrarError("La cantidad debe ser mayor que 0");
+            return;
+        }
+        
+        // Validar que no se quite más stock del disponible
+        if (operacionStock == "quitar" && stockSeleccionado != null)
+        {
+            if (cantidadStock > stockSeleccionado.Stock)
+            {
+                MostrarError($"No se puede quitar más stock del disponible. Stock actual: {stockSeleccionado.Stock:N2}");
+                return;
+            }
+        }
+        
         guardando = true;
         
         var request = new ActualizarStockRequest
@@ -354,8 +379,6 @@
             Cantidad = cantidadStock,
             Operacion = operacionStock
         };
-
-        int productoId = stockSeleccionado?.ProductoId ?? productoSeleccionadoId;
         
         var response = await BodegaService.UpdateStockAsync(BodegaId, productoId, request);
         
@@ -375,11 +398,43 @@
 
     private async Task TransferirStock()
     {
+        // Validaciones de entrada
+        if (transferenciaForm.ProductoId <= 0)
+        {
+            MostrarError("Debe seleccionar un producto válido");
+            return;
+        }
+        
+        if (transferenciaForm.BodegaDestinoId <= 0)
+        {
+            MostrarError("Debe seleccionar una bodega de destino válida");
+            return;
+        }
+        
+        if (transferenciaForm.Cantidad <= 0)
+        {
+            MostrarError("La cantidad a transferir debe ser mayor que 0");
+            return;
+        }
+        
+        if (transferenciaForm.BodegaOrigenId == transferenciaForm.BodegaDestinoId)
+        {
+            MostrarError("La bodega de origen y destino no pueden ser la misma");
+            return;
+        }
+        
+        // Validar stock disponible
+        var stockDisponible = stockItems?.FirstOrDefault(s => s.ProductoId == transferenciaForm.ProductoId);
+        if (stockDisponible != null && transferenciaForm.Cantidad > stockDisponible.Stock)
+        {
+            MostrarError($"No hay suficiente stock. Disponible: {stockDisponible.Stock:N2}");
+            return;
+        }
+        
         guardando = true;
-        
         var response = await BodegaService.TransferirStockAsync(transferenciaForm);
-        
-        if (response.Success)
+
+        if (response.Success && response.Data != null)
         {
             MostrarExito("Stock transferido exitosamente");
             CerrarModalTransferir();
@@ -387,12 +442,12 @@
         }
         else
         {
-            MostrarError($"Error al transferir stock: {response.Message}");
+            var detalle = string.Join(" | ", response.Errors ?? new List<string>());
+            MostrarError($"Error al transferir stock: {response.Message}{(string.IsNullOrWhiteSpace(detalle) ? "" : $" ({detalle})")}");
         }
-        
+
         guardando = false;
     }
-
     private void MostrarError(string mensaje)
     {
         mensajeError = mensaje;

@@ -9,6 +9,8 @@ namespace bodega_service.Services
         Task<ApiResponse<List<BodegaDto>>> GetBodegasAsync();
         Task<ApiResponse<BodegaDto>> GetBodegaByIdAsync(int id);
         Task<ApiResponse<BodegaDto>> CrearBodegaAsync(CrearBodegaRequest request);
+        Task<ApiResponse<BodegaDto>> ActualizarBodegaAsync(int id, CrearBodegaRequest request);
+        Task<ApiResponse<bool>> EliminarBodegaAsync(int id);
         Task<ApiResponse<List<StockBodegaDto>>> GetStockBodegaAsync(int bodegaId);
         Task<ApiResponse<StockBodegaDto>> GetStockProductoEnBodegaAsync(int bodegaId, int productoId);
         Task<ApiResponse<StockBodegaDto>> ActualizarStockAsync(int bodegaId, int productoId, ActualizarStockRequest request);
@@ -261,6 +263,68 @@ namespace bodega_service.Services
             catch (Exception ex)
             {
                 return ApiResponse<StockBodegaDto>.ErrorResult($"Error al actualizar stock: {ex.Message}");
+            }
+        }
+
+        public async Task<ApiResponse<BodegaDto>> ActualizarBodegaAsync(int id, CrearBodegaRequest request)
+        {
+            try
+            {
+                var bodega = await _context.Bodegas.FindAsync(id);
+                if (bodega == null)
+                {
+                    return ApiResponse<BodegaDto>.ErrorResult("Bodega no encontrada");
+                }
+
+                bodega.Nombre = request.Nombre;
+                bodega.Descripcion = request.Descripcion;
+
+                await _context.SaveChangesAsync();
+
+                var bodegaDto = new BodegaDto
+                {
+                    IdBodega = bodega.IdBodega,
+                    SupermercadoId = bodega.SupermercadoId,
+                    Nombre = bodega.Nombre,
+                    Descripcion = bodega.Descripcion,
+                    CreatedAt = bodega.CreatedAt
+                };
+
+                return ApiResponse<BodegaDto>.SuccessResult(bodegaDto, "Bodega actualizada exitosamente");
+            }
+            catch (Exception ex)
+            {
+                return ApiResponse<BodegaDto>.ErrorResult($"Error al actualizar bodega: {ex.Message}");
+            }
+        }
+
+        public async Task<ApiResponse<bool>> EliminarBodegaAsync(int id)
+        {
+            try
+            {
+                var bodega = await _context.Bodegas
+                    .Include(b => b.BodegaProductos)
+                    .FirstOrDefaultAsync(b => b.IdBodega == id);
+
+                if (bodega == null)
+                {
+                    return ApiResponse<bool>.ErrorResult("Bodega no encontrada");
+                }
+
+                // Verificar si la bodega tiene productos
+                if (bodega.BodegaProductos.Any())
+                {
+                    return ApiResponse<bool>.ErrorResult("No se puede eliminar una bodega que contiene productos");
+                }
+
+                _context.Bodegas.Remove(bodega);
+                await _context.SaveChangesAsync();
+
+                return ApiResponse<bool>.SuccessResult(true, "Bodega eliminada exitosamente");
+            }
+            catch (Exception ex)
+            {
+                return ApiResponse<bool>.ErrorResult($"Error al eliminar bodega: {ex.Message}");
             }
         }
     }

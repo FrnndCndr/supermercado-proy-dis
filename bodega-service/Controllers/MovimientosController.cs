@@ -29,14 +29,14 @@ namespace bodega_service.Controllers
         /// <response code="400">Datos de entrada inválidos o stock insuficiente</response>
         /// <response code="404">Bodega origen, destino o producto no encontrado</response>
         [HttpPost("transferir")]
-        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<ApiResponse<bool>>> TransferirStock([FromBody] TransferirStockRequest request)
+        [ProducesResponseType(typeof(ApiResponse<MovimientoDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<MovimientoDto>), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ApiResponse<MovimientoDto>), StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<ApiResponse<MovimientoDto>>> TransferirStock([FromBody] TransferirStockRequest request)
         {
             if (!ModelState.IsValid)
             {
-                return BadRequest(ApiResponse<bool>.ErrorResult("Datos inválidos", 
+                return BadRequest(ApiResponse<MovimientoDto>.ErrorResult("Datos inválidos", 
                     ModelState.Values.SelectMany(v => v.Errors.Select(e => e.ErrorMessage)).ToList()));
             }
 

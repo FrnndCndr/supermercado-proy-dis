@@ -14,10 +14,27 @@ namespace ventas_service.Controllers
     public class SalaVentasController : ControllerBase
     {
         private readonly ISalaVentasService _salaVentasService;
+        private readonly IPrecioService _precioService;
 
-        public SalaVentasController(ISalaVentasService salaVentasService)
+        public SalaVentasController(ISalaVentasService salaVentasService, IPrecioService precioService)
         {
             _salaVentasService = salaVentasService;
+            _precioService = precioService;
+        }
+
+        /// <summary>
+        /// Obtiene todos los productos disponibles para ventas en la sala de ventas
+        /// </summary>
+        /// <returns>Lista de productos con precios y stock disponible para venta</returns>
+        /// <response code="200">Productos obtenidos exitosamente</response>
+        /// <response code="500">Error interno del servidor</response>
+        [HttpGet("productos")]
+        [ProducesResponseType(typeof(ApiResponse<List<ProductoSalaVentasDto>>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+        public async Task<ActionResult<ApiResponse<List<ProductoSalaVentasDto>>>> GetProductosSalaVentas()
+        {
+            var result = await _precioService.GetProductosParaVentasAsync();
+            return Ok(result);
         }
 
         /// <summary>

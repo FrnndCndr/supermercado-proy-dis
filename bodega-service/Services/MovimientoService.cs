@@ -6,7 +6,7 @@ namespace bodega_service.Services
 {
     public interface IMovimientoService
     {
-        Task<ApiResponse<bool>> TransferirStockAsync(TransferirStockRequest request);
+        Task<ApiResponse<MovimientoDto>> TransferirStockAsync(TransferirStockRequest request);
         Task<ApiResponse<List<MovimientoDto>>> GetMovimientosAsync();
         Task<ApiResponse<List<CargarStockRequest>>> CargarStockDesdeJsonAsync(IFormFile archivo);
     }
@@ -22,7 +22,7 @@ namespace bodega_service.Services
             _logger = logger;
         }
 
-        public async Task<ApiResponse<bool>> TransferirStockAsync(TransferirStockRequest request)
+        public async Task<ApiResponse<MovimientoDto>> TransferirStockAsync(TransferirStockRequest request)
         {
             using var transaction = await _context.Database.BeginTransactionAsync();
             try
@@ -30,7 +30,7 @@ namespace bodega_service.Services
                 // Validaciones
                 if (request.BodegaOrigenId == request.BodegaDestinoId)
                 {
-                    return ApiResponse<bool>.ErrorResult("La bodega origen y destino no pueden ser la misma");
+                    return ApiResponse<MovimientoDto>.ErrorResult("La bodega origen y destino no pueden ser la misma");
                 }
 
                 // Verificar que existan las bodegas y el producto
@@ -40,17 +40,17 @@ namespace bodega_service.Services
 
                 if (!existeProducto)
                 {
-                    return ApiResponse<bool>.ErrorResult("Producto no encontrado");
+                    return ApiResponse<MovimientoDto>.ErrorResult("Producto no encontrado");
                 }
 
                 if (!existeBodegaOrigen)
                 {
-                    return ApiResponse<bool>.ErrorResult("Bodega origen no encontrada");
+                    return ApiResponse<MovimientoDto>.ErrorResult("Bodega origen no encontrada");
                 }
 
                 if (!existeBodegaDestino)
                 {
-                    return ApiResponse<bool>.ErrorResult("Bodega destino no encontrada");
+                    return ApiResponse<MovimientoDto>.ErrorResult("Bodega destino no encontrada");
                 }
 
                 // Obtener stock origen
@@ -59,7 +59,7 @@ namespace bodega_service.Services
 
                 if (stockOrigen == null || stockOrigen.Stock < request.Cantidad)
                 {
-                    return ApiResponse<bool>.ErrorResult("No hay suficiente stock en la bodega origen");
+                    return ApiResponse<MovimientoDto>.ErrorResult("No hay suficiente stock en la bodega origen");
                 }
 
                 // Obtener o crear stock destino
@@ -103,13 +103,24 @@ namespace bodega_service.Services
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
 
-                return ApiResponse<bool>.SuccessResult(true, "Transferencia realizada exitosamente");
+                // Crear DTO para la respuesta
+                var movimientoDto = new MovimientoDto
+                {
+                    Id = movimiento.IdMovimiento,
+                    ProductoId = movimiento.ProductoId,
+                    BodegaOrigenId = movimiento.BodegaOrigenId,
+                    BodegaDestinoId = movimiento.BodegaDestinoId,
+                    Cantidad = movimiento.Cantidad,
+                    Fecha = movimiento.Fecha
+                };
+
+                return ApiResponse<MovimientoDto>.SuccessResult(movimientoDto, "Transferencia realizada exitosamente");
             }
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
                 _logger.LogError(ex, "Error al transferir stock");
-                return ApiResponse<bool>.ErrorResult($"Error al transferir stock: {ex.Message}");
+                return ApiResponse<MovimientoDto>.ErrorResult($"Error al transferir stock: {ex.Message}");
             }
         }
 

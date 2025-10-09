@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("bodega-service")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7bc9c54005f74469dd7ce23a4fdcf1eb67aae06c")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+eb7741f86ba23f5d3ec2b2fed7578bb065f401e3")]
 [assembly: System.Reflection.AssemblyProductAttribute("bodega-service")]
 [assembly: System.Reflection.AssemblyTitleAttribute("bodega-service")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

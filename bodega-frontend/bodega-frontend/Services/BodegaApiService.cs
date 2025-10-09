@@ -158,7 +158,7 @@ namespace bodega_frontend.Services
                 var json = JsonSerializer.Serialize(request, _jsonOptions);
                 var content = new StringContent(json, Encoding.UTF8, "application/json");
                 
-                var response = await _httpClient.PutAsync($"api/Bodegas/{bodegaId}/productos/{productoId}/stock", content);
+                var response = await _httpClient.PutAsync($"api/Bodegas/{bodegaId}/productos/{productoId}", content);
                 var responseContent = await response.Content.ReadAsStringAsync();
                 
                 if (response.IsSuccessStatusCode)
@@ -181,16 +181,16 @@ namespace bodega_frontend.Services
             {
                 var json = JsonSerializer.Serialize(request, _jsonOptions);
                 var content = new StringContent(json, Encoding.UTF8, "application/json");
-                
+
                 var response = await _httpClient.PostAsync("api/Movimientos/transferir", content);
                 var responseContent = await response.Content.ReadAsStringAsync();
-                
+
                 if (response.IsSuccessStatusCode)
                 {
                     var result = JsonSerializer.Deserialize<ApiResponse<MovimientoDto>>(responseContent, _jsonOptions);
                     return result ?? ApiResponse<MovimientoDto>.ErrorResult("Error al deserializar la respuesta");
                 }
-                
+
                 return ApiResponse<MovimientoDto>.ErrorResult($"Error del servidor: {response.StatusCode}");
             }
             catch (Exception ex)
@@ -198,5 +198,6 @@ namespace bodega_frontend.Services
                 return ApiResponse<MovimientoDto>.ErrorResult($"Error de conexión: {ex.Message}");
             }
         }
+
     }
 }

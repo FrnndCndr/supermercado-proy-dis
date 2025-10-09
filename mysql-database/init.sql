@@ -1,5 +1,5 @@
 -- Crear la base de datos Supermercado si no existe
-CREATE DATABASE IF NOT EXISTS Supermercado;
+CREATE DATABASE IF NOT EXISTS Supermercado CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE Supermercado;
 
 -- Tabla supermercado
@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS supermercado (
     nombre VARCHAR(255) NOT NULL,
     direccion VARCHAR(500),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- Tabla bodega
 CREATE TABLE IF NOT EXISTS bodega (
@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS bodega (
     descripcion TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (supermercado_id) REFERENCES supermercado(id_supermercado)
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- Tabla producto
 CREATE TABLE IF NOT EXISTS producto (
@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS producto (
     unidad_medida VARCHAR(50) NOT NULL,
     precio DECIMAL(10,2) NOT NULL DEFAULT 0.00,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- Tabla caja
 CREATE TABLE IF NOT EXISTS caja (
@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS caja (
     numero_caja INT NOT NULL UNIQUE,
     activa BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- Tabla venta
 CREATE TABLE IF NOT EXISTS venta (
@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS venta (
     fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     total DECIMAL(10,2) NOT NULL DEFAULT 0.00,
     FOREIGN KEY (caja_id) REFERENCES caja(id_caja)
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- Tabla detalles_venta
 CREATE TABLE IF NOT EXISTS detalles_venta (
@@ -56,7 +56,7 @@ CREATE TABLE IF NOT EXISTS detalles_venta (
     subtotal DECIMAL(10,2) NOT NULL,
     FOREIGN KEY (venta_id) REFERENCES venta(id_venta),
     FOREIGN KEY (producto_id) REFERENCES producto(id_producto)
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- Tabla bodega_producto (para manejar stock)
 CREATE TABLE IF NOT EXISTS bodega_producto (
@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS bodega_producto (
     FOREIGN KEY (producto_id) REFERENCES producto(id_producto),
     FOREIGN KEY (bodega_id) REFERENCES bodega(id_bodega),
     UNIQUE KEY unique_bodega_producto (bodega_id, producto_id)
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- Tabla movimiento_stock (para rastrear movimientos)
 CREATE TABLE IF NOT EXISTS movimiento_stock (
@@ -84,7 +84,7 @@ CREATE TABLE IF NOT EXISTS movimiento_stock (
     FOREIGN KEY (producto_id) REFERENCES producto(id_producto),
     FOREIGN KEY (bodega_origen_id) REFERENCES bodega(id_bodega),
     FOREIGN KEY (bodega_destino_id) REFERENCES bodega(id_bodega)
-);
+) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- Insertar datos iniciales
 -- Supermercado principal

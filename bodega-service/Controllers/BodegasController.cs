@@ -83,6 +83,59 @@ namespace bodega_service.Controllers
         }
 
         /// <summary>
+        /// Actualiza la información de una bodega existente
+        /// </summary>
+        /// <param name="id">Identificador de la bodega a actualizar</param>
+        /// <param name="request">Datos actualizados de la bodega</param>
+        /// <returns>Información actualizada de la bodega</returns>
+        /// <response code="200">Bodega actualizada exitosamente</response>
+        /// <response code="400">Datos inválidos o error en la actualización</response>
+        /// <response code="404">Bodega no encontrada</response>
+        [HttpPut("{id}")]
+        [ProducesResponseType(typeof(ApiResponse<BodegaDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<BodegaDto>), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ApiResponse<BodegaDto>), StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<ApiResponse<BodegaDto>>> UpdateBodega(int id, [FromBody] CrearBodegaRequest request)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ApiResponse<BodegaDto>.ErrorResult("Datos inválidos", 
+                    ModelState.Values.SelectMany(v => v.Errors.Select(e => e.ErrorMessage)).ToList()));
+            }
+
+            var result = await _bodegaService.ActualizarBodegaAsync(id, request);
+            if (!result.Success)
+            {
+                return BadRequest(result);
+            }
+
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Elimina una bodega del sistema
+        /// </summary>
+        /// <param name="id">Identificador de la bodega a eliminar</param>
+        /// <returns>Confirmación de eliminación</returns>
+        /// <response code="200">Bodega eliminada exitosamente</response>
+        /// <response code="400">Error al eliminar la bodega</response>
+        /// <response code="404">Bodega no encontrada</response>
+        [HttpDelete("{id}")]
+        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ApiResponse<bool>), StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<ApiResponse<bool>>> DeleteBodega(int id)
+        {
+            var result = await _bodegaService.EliminarBodegaAsync(id);
+            if (!result.Success)
+            {
+                return BadRequest(result);
+            }
+
+            return Ok(result);
+        }
+
+        /// <summary>
         /// Obtiene el inventario completo de una bodega específica
         /// </summary>
         /// <param name="bodegaId">Identificador de la bodega</param>
