@@ -248,7 +248,7 @@ namespace Shared.Data
         public int IdDetalle { get; set; }
         public int VentaId { get; set; }
         public int ProductoId { get; set; }
-        public decimal Cantidad { get; set; }
+        public int Cantidad { get; set; }
         public decimal PrecioUnitario { get; set; }
         public decimal Subtotal { get; set; }
         
@@ -261,7 +261,7 @@ namespace Shared.Data
         public int IdBodegaProducto { get; set; }
         public int ProductoId { get; set; }
         public int BodegaId { get; set; }
-        public decimal Stock { get; set; }
+        public int Stock { get; set; }
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
         
@@ -275,7 +275,7 @@ namespace Shared.Data
         public int ProductoId { get; set; }
         public int BodegaOrigenId { get; set; }
         public int BodegaDestinoId { get; set; }
-        public decimal Cantidad { get; set; }
+        public int Cantidad { get; set; }
         public string TipoMovimiento { get; set; } = string.Empty; // "transferencia", "ajuste", "venta"
         public string? Observaciones { get; set; }
         public DateTime Fecha { get; set; }

@@ -232,7 +232,7 @@
     private List<CajaDto>? cajas;
     private List<ProductoSalaVentasDto>? productos;
     private List<DetalleVentaDto> productosCarrito = new();
-    private Dictionary<int, decimal> cantidadesProductos = new();
+    private Dictionary<int, int> cantidadesProductos = new();
     
     private int cajaSeleccionada = 0;
     private bool cargandoProductos = true;
@@ -315,7 +315,7 @@
         var itemExistente = productosCarrito.FirstOrDefault(x => x.ProductoId == producto.ProductoId);
         if (itemExistente != null)
         {
-            itemExistente.Cantidad += cantidad;
+            itemExistente.Cantidad += (int)cantidad;
             itemExistente.Subtotal = itemExistente.Cantidad * itemExistente.PrecioUnitario;
         }
         else
@@ -325,7 +325,7 @@
                 ProductoId = producto.ProductoId,
                 NombreProducto = producto.NombreProducto,
                 UnidadMedida = producto.UnidadMedida,
-                Cantidad = cantidad,
+                Cantidad = (int)cantidad,
                 PrecioUnitario = producto.Precio,
                 Subtotal = cantidad * producto.Precio
             });

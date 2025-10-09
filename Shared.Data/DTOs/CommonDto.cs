@@ -4,7 +4,7 @@ namespace Shared.Data.DTOs
     {
         public int ProductoId { get; set; }
         public int BodegaId { get; set; }
-        public decimal Cantidad { get; set; }
+        public int Cantidad { get; set; }
     }
 
     public class CargarProductosRequest

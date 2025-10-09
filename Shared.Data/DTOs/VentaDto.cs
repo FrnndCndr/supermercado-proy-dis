@@ -16,7 +16,7 @@ namespace Shared.Data.DTOs
         public int ProductoId { get; set; }
         public string NombreProducto { get; set; } = string.Empty;
         public string UnidadMedida { get; set; } = string.Empty;
-        public decimal Cantidad { get; set; }
+        public int Cantidad { get; set; }
         public decimal PrecioUnitario { get; set; }
         public decimal Subtotal { get; set; }
     }
@@ -36,7 +36,7 @@ namespace Shared.Data.DTOs
     public class DetalleVentaRequest
     {
         public int ProductoId { get; set; }
-        public decimal Cantidad { get; set; }
+        public int Cantidad { get; set; }
         public decimal PrecioUnitario { get; set; }
     }
 
@@ -58,7 +58,7 @@ namespace Shared.Data.DTOs
         public int ProductoId { get; set; }
         public string NombreProducto { get; set; } = string.Empty;
         public string UnidadMedida { get; set; } = string.Empty;
-        public decimal Stock { get; set; }
+        public int Stock { get; set; }
         public decimal Precio { get; set; }
     }
 
@@ -91,7 +91,7 @@ namespace Shared.Data.DTOs
     {
         public int ProductoId { get; set; }
         public string NombreProducto { get; set; } = string.Empty;
-        public decimal CantidadVendida { get; set; }
+        public int CantidadVendida { get; set; }
         public decimal TotalVentas { get; set; }
         public int NumeroVentas { get; set; }
     }

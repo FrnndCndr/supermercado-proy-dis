@@ -65,7 +65,7 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach (var producto in productos)
+                                    @foreach (ProductoDto producto in productos)
                                     {
                                         <tr>
                                             <td>@producto.IdProducto</td>
@@ -79,12 +79,8 @@
                                             <td>
                                                 <strong class="text-success">$@producto.Precio.ToString("N2")</strong>
                                             </td>
-                                            <td>@producto.CreatedAt.ToString("dd/MM/yyyy")</td>
                                             <td>
                                                 <div class="btn-group btn-group-sm" role="group">
-                                                    <button class="btn btn-outline-primary" @onclick="() => MostrarModalPrecio(producto)">
-                                                        <i class="fas fa-dollar-sign"></i>
-                                                    </button>
                                                     <button class="btn btn-outline-warning" @onclick="() => MostrarModalEditar(producto)">
                                                         <i class="fas fa-edit"></i>
                                                     </button>

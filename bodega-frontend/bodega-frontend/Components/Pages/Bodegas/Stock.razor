@@ -93,7 +93,7 @@
                                             </td>
                                             <td>
                                                 <span class="badge @(item.Stock <= 10 ? "bg-warning" : item.Stock <= 5 ? "bg-danger" : "bg-success")">
-                                                    @item.Stock.ToString("N2")
+                                                    @item.Stock
                                                 </span>
                                             </td>
                                             <td>
@@ -150,8 +150,8 @@
                             <input type="text" class="form-control" value="@stockSeleccionado.NombreProducto" readonly />
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Stock actual: @stockSeleccionado.Stock.ToString("N2") @stockSeleccionado.UnidadMedida</label>
-                            <InputNumber @bind-Value="cantidadStock" class="form-control" step="0.01" />
+                            <label class="form-label">Stock actual: @stockSeleccionado.Stock @stockSeleccionado.UnidadMedida</label>
+                            <InputNumber @bind-Value="cantidadStock" class="form-control" step="1" />
                         </div>
                     }
                     else
@@ -171,7 +171,7 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Cantidad *</label>
-                            <InputNumber @bind-Value="cantidadStock" class="form-control" step="0.01" />
+                            <InputNumber @bind-Value="cantidadStock" class="form-control" step="1" />
                         </div>
                     }
                     
@@ -210,7 +210,7 @@
                             {
                                 @foreach (var item in stockItems)
                                 {
-                                    <option value="@item.ProductoId">@item.NombreProducto (Stock: @item.Stock.ToString("N2"))</option>
+                                    <option value="@item.ProductoId">@item.NombreProducto (Stock: @item.Stock)</option>
                                 }
                             }
                         </select>
@@ -257,7 +257,7 @@
     private string operacionStock = "agregar";
     private StockBodegaDto? stockSeleccionado = null;
     private int productoSeleccionadoId = 0;
-    private decimal cantidadStock = 0;
+    private int cantidadStock = 0;
     
     private TransferirStockRequest transferenciaForm = new();
 

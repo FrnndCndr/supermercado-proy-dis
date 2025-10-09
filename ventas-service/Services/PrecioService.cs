@@ -72,22 +72,25 @@ namespace ventas_service.Services
         {
             try
             {
+                // Obtener solo productos que tienen stock en la bodega "Sala de Ventas"
                 var productos = await _context.Productos
                     .Include(p => p.BodegaProductos)
                     .ThenInclude(bp => bp.Bodega)
-                    .Where(p => p.BodegaProductos.Any(bp => bp.Stock > 0))
+                    .Where(p => p.BodegaProductos.Any(bp => bp.Bodega.Nombre == "Sala de Ventas" && bp.Stock > 0))
                     .Select(p => new ProductoSalaVentasDto
                     {
                         ProductoId = p.IdProducto,
                         NombreProducto = p.Nombre,
                         UnidadMedida = p.UnidadMedida,
                         Precio = p.Precio,
-                        Stock = p.BodegaProductos.Sum(bp => bp.Stock)
+                        Stock = p.BodegaProductos
+                            .Where(bp => bp.Bodega.Nombre == "Sala de Ventas")
+                            .Sum(bp => bp.Stock)
                     })
                     .ToListAsync();
 
                 return ApiResponse<List<ProductoSalaVentasDto>>.SuccessResult(productos, 
-                    $"Se obtuvieron {productos.Count} productos disponibles para ventas");
+                    $"Se obtuvieron {productos.Count} productos disponibles en Sala de Ventas");
             }
             catch (Exception ex)
             {

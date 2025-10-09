@@ -221,7 +221,7 @@ namespace bodega_service.Services
                 }
 
                 // Calcular nuevo stock
-                decimal nuevoStock = bodegaProducto.Stock;
+                int nuevoStock = bodegaProducto.Stock;
                 if (request.Operacion.ToLower() == "agregar")
                 {
                     nuevoStock += request.Cantidad;

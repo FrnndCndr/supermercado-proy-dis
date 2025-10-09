@@ -22,14 +22,14 @@ namespace Shared.Data.DTOs
         public int ProductoId { get; set; }
         public string NombreProducto { get; set; } = string.Empty;
         public string UnidadMedida { get; set; } = string.Empty;
-        public decimal Stock { get; set; }
+        public int Stock { get; set; }
         public decimal Precio { get; set; }
         public DateTime UpdatedAt { get; set; }
     }
 
     public class ActualizarStockRequest
     {
-        public decimal Cantidad { get; set; }
+        public int Cantidad { get; set; }
         public string Operacion { get; set; } = "agregar"; // "agregar" o "quitar"
     }
 
@@ -38,7 +38,7 @@ namespace Shared.Data.DTOs
         public int ProductoId { get; set; }
         public int BodegaOrigenId { get; set; }
         public int BodegaDestinoId { get; set; }
-        public decimal Cantidad { get; set; }
+        public int Cantidad { get; set; }
     }
 
     public class MovimientoDto
@@ -50,7 +50,7 @@ namespace Shared.Data.DTOs
         public string NombreBodegaOrigen { get; set; } = string.Empty;
         public int BodegaDestinoId { get; set; }
         public string NombreBodegaDestino { get; set; } = string.Empty;
-        public decimal Cantidad { get; set; }
+        public int Cantidad { get; set; }
         public DateTime Fecha { get; set; }
     }
 }
